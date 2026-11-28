@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g transform="rotate(45 16 16)" stroke="#ffffff" stroke-width="1" stroke-linejoin="round">
+    <!-- handle -->
+    <rect x="14" y="1" width="4" height="16" rx="2" fill="#7a4a24"/>
+    <!-- metal ferrule -->
+    <rect x="13" y="16" width="6" height="6" rx="1" fill="#9e9e9e"/>
+    <!-- bristles -->
+    <path d="M13 22 h6 q0 5 -3 9 q-3 -4 -3 -9 z" fill="#111111"/>
+  </g>
+</svg>

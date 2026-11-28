@@ -168,6 +168,28 @@ body {
 /* smooth theme transitions on key elements */
 
 
+/* Paint brush cursor (hotspot = bristle tip) */
+html,
+body,
+* {
+  cursor: url('/cursor-brush.svg') 5 27, auto;
+}
+
+a,
+button,
+[role="button"],
+label,
+select,
+.cursor-pointer {
+  cursor: url('/cursor-brush.svg') 5 27, pointer;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  cursor: text;
+}
+
 img,
 video,
 svg {
