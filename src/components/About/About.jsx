@@ -1,11 +1,14 @@
 import { motion, AnimatePresence, animate } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PaintCanvas } from "./PaintCanvas";
+import { IntroSplash } from "./IntroSplash";
+import { PaintToContinue } from "./PaintToContinue";
 
 const easing = [0.16, 1, 0.3, 1]; // expo out
 const RED = "#e60000";
 const PAINT_THRESHOLD = 0.22; // share of the canvas to paint before it floods with colour
 const DEFAULT_ORIGIN = { x: 12, y: 85 }; // where the boy stands
+const INTRO_SECONDS = 4;
 
 const STATS = [
     { value: 20, label: "Projects Delivered", short: "Projects" },
@@ -95,12 +98,19 @@ export const About = () => {
     const [showPrompt, setShowPrompt] = useState(true);
     const [progress, setProgress] = useState(0);
     const [origin, setOrigin] = useState(DEFAULT_ORIGIN);
+    const [introDone, setIntroDone] = useState(false);
     const revealedRef = useRef(false);
     const timers = useRef([]);
 
     useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-    const isPainting = !isColored && !showContent;
+    // welcome splash, then the page
+    useEffect(() => {
+        const t = setTimeout(() => setIntroDone(true), INTRO_SECONDS * 1000);
+        return () => clearTimeout(t);
+    }, []);
+
+    const isPainting = introDone && !isColored && !showContent;
     const o = `${origin.x}% ${origin.y}%`;
 
     const reveal = useCallback((point = DEFAULT_ORIGIN) => {
@@ -129,8 +139,14 @@ export const About = () => {
         <section
             id="about"
             className="relative h-screen overflow-hidden select-none"
-            style={{ touchAction: isPainting ? "none" : "auto" }}
+            style={{ touchAction: isPainting || showMore ? "none" : "auto" }}
         >
+            <AnimatePresence>
+                {!introDone && (
+                    <IntroSplash duration={INTRO_SECONDS} onSkip={() => setIntroDone(true)} />
+                )}
+            </AnimatePresence>
+
             {/* Black & White Background */}
             <div className="absolute inset-0">
                 <img src="/bg-white.png" alt="" className="w-full h-full object-cover" />
@@ -240,7 +256,7 @@ export const About = () => {
 
             {/* Pre-reveal prompt */}
             <AnimatePresence>
-                {showPrompt && (
+                {introDone && showPrompt && (
                     <motion.div
                         className="relative z-10 md:pl-14 pointer-events-none"
                         initial={{ opacity: 0, y: 10 }}
@@ -342,6 +358,20 @@ export const About = () => {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {/* Paint the box → Skills page (appears after the stats have counted up) */}
+            {showMore && (
+                <PaintToContinue
+                    to="/skills"
+                    label="my skills"
+                    delay={1.8}
+                    className="
+                        right-4 bottom-6 w-[52vw] h-32
+                        sm:w-72 sm:h-40
+                        lg:right-24 lg:bottom-12 lg:w-[26rem] lg:h-52
+                    "
+                />
+            )}
 
             {/* Hero Image */}
             <motion.div

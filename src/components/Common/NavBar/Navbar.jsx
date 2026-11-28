@@ -1,6 +1,18 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
+import { Link, useLocation } from "react-router-dom";
+
+const MotionLink = motion.create(Link);
+
+const NAV_ITEMS = [
+    { label: "Home", to: "/" },
+    { label: "About", to: "/about" },
+    { label: "Skills", to: "/skills" },
+    { label: "Experience", to: "/experience" },
+    { label: "Projects", to: "/projects" },
+    { label: "Contact Me", to: "/contact" },
+];
 
 const easing = [0.16, 1, 0.3, 1];
 
@@ -12,14 +24,12 @@ export const Navbar = () => {
         return () => { document.body.style.overflow = ""; };
     }, [isOpen]);
 
-    const navItems = [
-        "Home",
-        "About",
-        "Skills",
-        "Experience",
-        "Projects",
-        "Contact Me",
-    ];
+    const { pathname } = useLocation();
+
+    // start each page at the top
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [pathname]);
 
     return (
         <>
@@ -96,11 +106,12 @@ export const Navbar = () => {
                     transition={{ duration: 0.35, ease: "easeOut" }}
                 >
                     <div className="flex flex-col gap-5 md:gap-6 items-center text-center -rotate-90 md:rotate-0">
-                        {navItems.map((item, index) => (
-                            <motion.a
-                                key={item}
-                                href={`#${item.toLowerCase().replace(" ", "")}`}
+                        {NAV_ITEMS.map((item, index) => (
+                            <MotionLink
+                                key={item.to}
+                                to={item.to}
                                 onClick={() => setIsOpen(false)}
+                                aria-current={pathname === item.to ? "page" : undefined}
                                 className="
                     no-underline text-2xl text-white
                     focus:outline-none drop-shadow-md
@@ -117,8 +128,10 @@ export const Navbar = () => {
                                 whileHover={{ scale: 1.12, transition: { duration: 0.15 } }}
                                 whileTap={{ scale: 0.95 }}
                             >
-                                {item}
-                            </motion.a>
+                                <span className={pathname === item.to ? "text-[#ff4d4d] underline decoration-wavy underline-offset-8" : ""}>
+                                    {item.label}
+                                </span>
+                            </MotionLink>
                         ))}
                     </div>
                 </motion.div>

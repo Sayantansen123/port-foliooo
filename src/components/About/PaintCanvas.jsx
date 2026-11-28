@@ -13,6 +13,7 @@ export const PaintCanvas = ({
     src,
     active = true,
     threshold = 0.22,
+    brushScale = 0.09, // brush width as a share of the canvas' shorter side
     onProgress,
     onComplete,
     className = "",
@@ -81,7 +82,7 @@ export const PaintCanvas = ({
         };
 
         const stroke = (x0, y0, x1, y1) => {
-            const size = Math.min(mask.width, mask.height) * 0.09;
+            const size = Math.min(mask.width, mask.height) * brushScale;
             const dx = x1 - x0;
             const dy = y1 - y0;
             const len = Math.hypot(dx, dy) || 1;
@@ -214,7 +215,7 @@ export const PaintCanvas = ({
             window.removeEventListener("pointerdown", endStroke);
             window.removeEventListener("pointerup", endStroke);
         };
-    }, [src, threshold]);
+    }, [src, threshold, brushScale]);
 
     return (
         <canvas

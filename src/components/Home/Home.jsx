@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion'
+import { BoardTeaser } from './BoardTeaser'
 
 const text = "Sayantan Sen."
 
@@ -34,7 +35,7 @@ const letterVariants = {
 
 export const Home = () => {
     return (
-        <section className="relative min-h-screen bg-white">
+        <section className="relative h-svh overflow-hidden bg-white">
 
             <div className="absolute inset-0 pointer-events-none">
                 {/* Desktop */}
@@ -43,7 +44,7 @@ export const Home = () => {
                     <img
                         src="/hero.png"
                         alt="Hero"
-                        className="w-1/2 object-cover min-w-[800px]"
+                        className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                     />
 
                     {/* Color Overlay with Paint Stroke Reveal */}
@@ -59,7 +60,7 @@ export const Home = () => {
                         <img
                             src="/hero-color.png"
                             alt="Hero Color"
-                            className="w-1/2 object-cover min-w-[800px]"
+                            className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                             style={{
                                 WebkitMaskImage: "url('/brush.svg')",
                                 WebkitMaskSize: "90%",
@@ -80,7 +81,7 @@ export const Home = () => {
                     <img
                         src="/hero-mobile.png"
                         alt="Hero"
-                        className=" object-cover"
+                        className="w-[min(100%,1031px,80svh)] object-cover"
                     />
 
                     {/* Color Overlay with Paint Stroke Reveal */}
@@ -96,7 +97,7 @@ export const Home = () => {
                         <img
                             src="/hero-mobile-color.png"
                             alt="Hero Color"
-                            className="object-cover"
+                            className="w-[min(100%,1031px,80svh)] object-cover"
                             style={{
                                 WebkitMaskImage: "url('/brush.svg')",
                                 WebkitMaskSize: "90%",
@@ -133,6 +134,18 @@ export const Home = () => {
                         )
                     ))}
                 </motion.h1>
+            </div>
+
+            {/* Clickable polaroid on the corkboard → About */}
+            <div className="absolute inset-0 hidden lg:flex justify-center items-center pointer-events-none">
+                <div className="relative w-[min(max(50vw,800px),92vw,105svh)] aspect-[1159/912]">
+                    <BoardTeaser variant="desktop" />
+                </div>
+            </div>
+            <div className="absolute inset-0 flex lg:hidden justify-center items-center pointer-events-none">
+                <div className="relative w-[min(100%,1031px,80svh)] aspect-[1031/1024]">
+                    <BoardTeaser variant="mobile" />
+                </div>
             </div>
 
         </section>
