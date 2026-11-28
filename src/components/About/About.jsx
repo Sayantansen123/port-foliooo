@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PaintCanvas } from "./PaintCanvas";
 import { IntroSplash } from "./IntroSplash";
 import { PaintToContinue } from "./PaintToContinue";
+import { SketchbookTimeline } from "./SketchbookTimeline";
 
 const easing = [0.16, 1, 0.3, 1]; // expo out
 const RED = "#e60000";
@@ -99,6 +100,19 @@ export const About = () => {
     const [progress, setProgress] = useState(0);
     const [origin, setOrigin] = useState(DEFAULT_ORIGIN);
     const [introDone, setIntroDone] = useState(false);
+    const [showBook, setShowBook] = useState(false);
+    const leaveRef = useRef(null);
+
+    // after the box is painted: show the journey sketchbook, then continue to Skills
+    const showJourneyThenLeave = useCallback((leave) => {
+        leaveRef.current = leave;
+        setShowBook(true);
+    }, []);
+    const closeBook = useCallback(() => {
+        setShowBook(false);
+        leaveRef.current?.();
+        leaveRef.current = null;
+    }, []);
     const revealedRef = useRef(false);
     const timers = useRef([]);
 
@@ -139,7 +153,7 @@ export const About = () => {
         <section
             id="about"
             className="relative h-screen overflow-hidden select-none"
-            style={{ touchAction: isPainting || showMore ? "none" : "auto" }}
+            style={{ touchAction: (isPainting || showMore) && !showBook ? "none" : "auto" }}
         >
             <AnimatePresence>
                 {!introDone && (
@@ -302,7 +316,7 @@ export const About = () => {
                 {showMore && (
                     <motion.div
                         className="
-                            fixed bottom-35 left-1/2 -translate-x-1/2 z-30 w-[90%]
+                            fixed bottom-56 left-1/2 -translate-x-1/2 z-30 w-[90%]
                             md:bottom-120
                             lg:w-48 lg:left-84 lg:translate-x-0 lg:bottom-80
                         "
@@ -362,9 +376,11 @@ export const About = () => {
             {/* Paint the box → Skills page (appears after the stats have counted up) */}
             {showMore && (
                 <PaintToContinue
+                    paused={showBook}
                     to="/skills"
                     label="my skills"
                     delay={1.8}
+                    beforeLeave={showJourneyThenLeave}
                     className="
                         right-4 bottom-6 w-[52vw] h-32
                         sm:w-72 sm:h-40
@@ -372,6 +388,11 @@ export const About = () => {
                     "
                 />
             )}
+
+            {/* Career timeline sketchbook — shown between painting the box and the Skills page */}
+            <AnimatePresence>
+                {showBook && <SketchbookTimeline onClose={closeBook} continueLabel="on to my skills" />}
+            </AnimatePresence>
 
             {/* Hero Image */}
             <motion.div

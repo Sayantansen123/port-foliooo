@@ -12,7 +12,7 @@ const THRESHOLD = 0.45; // share of the box to paint before moving on
  * painted, a red paint flood fills the screen from the box and the
  * router moves to `to`.
  */
-export const PaintToContinue = ({ to = "/skills", label = "my skills", className = "", delay = 0 }) => {
+export const PaintToContinue = ({ to = "/skills", label = "my skills", className = "", delay = 0, paused = false, beforeLeave }) => {
     const navigate = useNavigate();
     const boxRef = useRef(null);
     const timer = useRef(null);
@@ -22,14 +22,19 @@ export const PaintToContinue = ({ to = "/skills", label = "my skills", className
 
     useEffect(() => () => clearTimeout(timer.current), []);
 
+    // red paint flood from the box, then go to the next page
+    const leave = useCallback(() => {
+        const r = boxRef.current?.getBoundingClientRect();
+        setFlood(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 });
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => navigate(to, { state: { fromPaint: true } }), 1000);
+    }, [navigate, to]);
+
     const handleComplete = useCallback(() => {
         setDone(true);
-        const r = boxRef.current?.getBoundingClientRect();
-        timer.current = setTimeout(() => {
-            setFlood(r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: innerHeight / 2 });
-            timer.current = setTimeout(() => navigate(to, { state: { fromPaint: true } }), 1000);
-        }, 700);
-    }, [navigate, to]);
+        // `beforeLeave(leave)` lets the parent show something first and call leave() when finished
+        timer.current = setTimeout(() => (beforeLeave ? beforeLeave(leave) : leave()), 700);
+    }, [beforeLeave, leave]);
 
     const pct = Math.min(100, Math.round((progress / THRESHOLD) * 100));
 
@@ -56,7 +61,7 @@ export const PaintToContinue = ({ to = "/skills", label = "my skills", className
                     <div className="absolute inset-0">
                         <PaintCanvas
                             src="/bg-color.png"
-                            active={!done}
+                            active={!done && !paused}
                             threshold={THRESHOLD}
                             brushScale={0.26}
                             onProgress={setProgress}

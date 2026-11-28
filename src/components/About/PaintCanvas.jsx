@@ -44,6 +44,11 @@ export const PaintCanvas = ({
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         let raf = 0;
         let dirty = true;
+        // draw only when something changed, instead of looping every frame
+        const requestDraw = () => {
+            dirty = true;
+            if (!raf) raf = requestAnimationFrame(render);
+        };
         let paintedSinceCheck = false;
         let finished = false;
         let last = null;
@@ -71,7 +76,7 @@ export const PaintCanvas = ({
             canvas.width = mask.width = w;
             canvas.height = mask.height = h;
             if (old.width && old.height) mctx.drawImage(old, 0, 0, w, h);
-            dirty = true;
+            requestDraw();
         };
 
         const line = (x0, y0, x1, y1) => {
@@ -126,7 +131,7 @@ export const PaintCanvas = ({
                 }
             }
             mctx.globalAlpha = 1;
-            dirty = true;
+            requestDraw();
             paintedSinceCheck = true;
         };
 
@@ -176,7 +181,7 @@ export const PaintCanvas = ({
                 ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
                 ctx.globalCompositeOperation = "source-over";
             }
-            raf = requestAnimationFrame(render);
+            raf = 0;
         };
 
         const check = setInterval(() => {
@@ -196,7 +201,7 @@ export const PaintCanvas = ({
         }, 200);
 
         img.onload = () => {
-            dirty = true;
+            requestDraw();
         };
 
         resize();
@@ -205,7 +210,7 @@ export const PaintCanvas = ({
         window.addEventListener("pointermove", onMove, { passive: true });
         window.addEventListener("pointerdown", endStroke);
         window.addEventListener("pointerup", endStroke);
-        raf = requestAnimationFrame(render);
+        requestDraw();
 
         return () => {
             cancelAnimationFrame(raf);
