@@ -142,10 +142,10 @@ export const About = () => {
     };
 
     const imageSrc = showMore
-        ? "/about-hero-down.png"
+        ? "/about-hero-down.webp"
         : isColored
-            ? "/about-hero.png"
-            : "/about-hero-eyes-closed.png";
+            ? "/about-hero.webp"
+            : "/about-hero-eyes-closed.webp";
 
     const restored = Math.min(100, Math.round((progress / PAINT_THRESHOLD) * 100));
 
@@ -163,7 +163,7 @@ export const About = () => {
 
             {/* Black & White Background */}
             <div className="absolute inset-0">
-                <img src="/bg-white.png" alt="" className="w-full h-full object-cover" />
+                <img src="/bg-white.webp" alt="" className="w-full h-full object-cover" />
             </div>
 
             {/* Visitor-painted colour (brush strokes) */}
@@ -173,7 +173,7 @@ export const About = () => {
                 transition={{ duration: 0.6, delay: isColored ? 1.6 : 0 }}
             >
                 <PaintCanvas
-                    src="/bg-color.png"
+                    src="/bg-color.webp"
                     active={isPainting}
                     threshold={PAINT_THRESHOLD}
                     onProgress={setProgress}
@@ -193,7 +193,7 @@ export const About = () => {
                 }}
                 transition={{ duration: 2.2, ease: easing }}
             >
-                <img src="/bg-color.png" alt="" className="w-full h-full object-cover" />
+                <img src="/bg-color.webp" alt="" className="w-full h-full object-cover" />
             </motion.div>
 
             {/* Water Drop Ripple */}
@@ -204,13 +204,15 @@ export const About = () => {
                         style={{
                             left: `${origin.x}%`,
                             top: `${origin.y}%`,
-                            x: "-50%",
-                            y: "-50%",
+                            width: 2400,
+                            height: 2400,
+                            marginLeft: -1200,
+                            marginTop: -1200,
                             background: "rgba(255,255,255,0.15)",
-                            willChange: "width, height, opacity",
+                            willChange: "transform, opacity",
                         }}
-                        initial={{ width: 0, height: 0, opacity: 0.8 }}
-                        animate={{ width: 2400, height: 2400, opacity: 0 }}
+                        initial={{ scale: 0, opacity: 0.8 }}
+                        animate={{ scale: 1, opacity: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 2.2, ease: easing }}
                     />
@@ -222,7 +224,7 @@ export const About = () => {
                 <div className="relative z-10">
                     <div className="ml-4 mr-4 flex justify-center pt-22 md:pt-35 lg:pt-30 lg:mr-0 lg:pr-24 lg:ml-0 lg:flex lg:justify-end">
                         <motion.div
-                            className="w-full sm:w-200 border border-white/20 p-4 rounded-xl bg-white/10 backdrop-blur-xl"
+                            className="w-full sm:w-200 border border-white/40 p-4 rounded-xl bg-white/65"
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.1, duration: 0.8, ease: easing }}
@@ -275,7 +277,7 @@ export const About = () => {
                         className="relative z-10 md:pl-14 pointer-events-none"
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10, filter: "blur(4px)" }}
+                        exit={{ opacity: 0, y: -10 }}
                         transition={{ duration: 0.7, ease: easing }}
                     >
                         <div className="ml-4 pt-40 md:pr-70 md:ml-0 md:flex justify-end">
@@ -330,7 +332,7 @@ export const About = () => {
                             {STATS.map((s, i) => (
                                 <motion.div
                                     key={s.short}
-                                    className="flex-1 rounded-xl h-25 md:h-40 bg-white/70 backdrop-blur-md p-3 text-center shadow-lg flex justify-center flex-col"
+                                    className="flex-1 rounded-xl h-25 md:h-40 bg-white/85 p-3 text-center shadow-lg flex justify-center flex-col"
                                     initial={{ opacity: 0, y: 30, rotate: i % 2 ? 4 : -4, scale: 0.9 }}
                                     animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
                                     transition={{ delay: i * 0.15, duration: 0.7, ease: [0.34, 1.56, 0.64, 1] }}

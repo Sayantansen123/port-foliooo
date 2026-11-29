@@ -242,9 +242,9 @@ export const Skills = () => {
     return (
         <section className="relative h-svh overflow-hidden bg-[#faf8f4] select-none">
             {/* backgrounds: B&W canvas, colour floods in on the reveal */}
-            <img src="/bg-white.png" alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
+            <img src="/bg-white.webp" alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
             <motion.img
-                src="/bg-color.png"
+                src="/bg-color.webp"
                 alt=""
                 className="absolute inset-0 w-full h-full object-cover"
                 initial={{ opacity: 0 }}
@@ -444,7 +444,7 @@ export const Skills = () => {
                         exit={{ opacity: 0 }}
                     >
                         <motion.div
-                            className="w-full max-w-3xl text-center rounded-2xl border border-white/30 bg-white/40 backdrop-blur-xl p-6 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
+                            className="w-full max-w-3xl text-center rounded-2xl border border-white/30 bg-white/85 p-6 md:p-10 shadow-[0_20px_60px_rgba(0,0,0,0.2)]"
                             initial={{ scale: 0.3, opacity: 0, rotate: -4 }}
                             animate={{ scale: 1, opacity: 1, rotate: 0 }}
                             transition={{ duration: 0.8, ease: spring }}

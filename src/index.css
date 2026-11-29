@@ -279,3 +279,23 @@ ol {
 @media (prefers-reduced-motion: reduce) {
   .bird-stroke { animation-duration: 0.01s; animation-delay: 0s; }
 }
+
+/* Experience: "in progress" shimmer (CSS animation, no JS per frame) */
+.exp-shimmer {
+  animation: exp-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes exp-shimmer {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(260%); }
+}
+
+/* Home: arrow pointing at the pinned photo keeps nudging toward it */
+.teaser-nudge {
+  animation: teaser-nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes teaser-nudge {
+  0%, 100% { translate: 0 0; }
+  50% { translate: var(--nx, 0) var(--ny, 0); }
+}

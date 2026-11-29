@@ -97,7 +97,7 @@ export const Navbar = () => {
         rotate-90 md:rotate-0
     "
                     style={{
-                        backgroundImage: "url('/board.png')",
+                        backgroundImage: "url('/board.webp')",
                         willChange: "opacity",
                         pointerEvents: isOpen ? "auto" : "none",
                     }}

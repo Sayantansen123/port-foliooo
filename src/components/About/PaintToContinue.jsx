@@ -60,7 +60,7 @@ export const PaintToContinue = ({ to = "/skills", label = "my skills", className
 
                     <div className="absolute inset-0">
                         <PaintCanvas
-                            src="/bg-color.png"
+                            src="/bg-color.webp"
                             active={!done && !paused}
                             threshold={THRESHOLD}
                             brushScale={0.26}

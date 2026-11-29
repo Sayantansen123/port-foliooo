@@ -75,8 +75,8 @@ export const IntroSplash = ({ duration = 4, onSkip }) => (
                     <motion.span
                         key={word}
                         className="inline-block mx-2"
-                        initial={{ opacity: 0, y: 40, rotate: i ? 4 : -4, filter: "blur(6px)" }}
-                        animate={{ opacity: 1, y: 0, rotate: 0, filter: "blur(0px)" }}
+                        initial={{ opacity: 0, y: 40, rotate: i ? 4 : -4 }}
+                        animate={{ opacity: 1, y: 0, rotate: 0 }}
                         transition={{ delay: 0.45 + i * 0.25, duration: 0.8, ease: easing }}
                     >
                         {word}

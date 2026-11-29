@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { BoardTeaser } from './BoardTeaser'
+import { useIsDesktop } from '../../hooks/useMediaQuery'
 
 const text = "Sayantan Sen."
 
@@ -18,13 +19,11 @@ const letterVariants = {
         opacity: 0,
         y: 20,
         scale: 0.8,
-        filter: "blur(4px)",
     },
     visible: {
         opacity: 1,
         y: 0,
         scale: 1,
-        filter: "blur(0px)",
         transition: {
             type: "spring",
             damping: 20,
@@ -34,15 +33,18 @@ const letterVariants = {
 }
 
 export const Home = () => {
+    const isDesktop = useIsDesktop()
+
     return (
         <section className="relative h-svh overflow-hidden bg-white">
 
             <div className="absolute inset-0 pointer-events-none">
-                {/* Desktop */}
-                <div className="hidden lg:flex h-full w-full justify-center items-center relative">
+                {/* only the hero for this screen size is mounted */}
+                {isDesktop ? (
+                <div className="flex h-full w-full justify-center items-center relative">
                     {/* B&W Base */}
                     <img
-                        src="/hero.png"
+                        src="/hero.webp"
                         alt="Hero"
                         className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                     />
@@ -58,7 +60,7 @@ export const Home = () => {
                         }}
                     >
                         <img
-                            src="/hero-color.png"
+                            src="/hero-color.webp"
                             alt="Hero Color"
                             className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                             style={{
@@ -74,12 +76,11 @@ export const Home = () => {
                         />
                     </motion.div>
                 </div>
-
-                {/* Mobile */}
-                <div className="flex h-full w-full items-center justify-center lg:hidden relative">
+                ) : (
+                <div className="flex h-full w-full items-center justify-center relative">
                     {/* B&W Base */}
                     <img
-                        src="/hero-mobile.png"
+                        src="/hero-mobile.webp"
                         alt="Hero"
                         className="w-[min(100%,1031px,80svh)] object-cover"
                     />
@@ -95,7 +96,7 @@ export const Home = () => {
                         }}
                     >
                         <img
-                            src="/hero-mobile-color.png"
+                            src="/hero-mobile-color.webp"
                             alt="Hero Color"
                             className="w-[min(100%,1031px,80svh)] object-cover"
                             style={{
@@ -111,6 +112,7 @@ export const Home = () => {
                         />
                     </motion.div>
                 </div>
+                )}
             </div>
 
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none w-full">
@@ -137,15 +139,16 @@ export const Home = () => {
             </div>
 
             {/* Clickable polaroid on the corkboard → About */}
-            <div className="absolute inset-0 hidden lg:flex justify-center items-center pointer-events-none">
-                <div className="relative w-[min(max(50vw,800px),92vw,105svh)] aspect-[1159/912]">
-                    <BoardTeaser variant="desktop" />
-                </div>
-            </div>
-            <div className="absolute inset-0 flex lg:hidden justify-center items-center pointer-events-none">
-                <div className="relative w-[min(100%,1031px,80svh)] aspect-[1031/1024]">
-                    <BoardTeaser variant="mobile" />
-                </div>
+            <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
+                {isDesktop ? (
+                    <div className="relative w-[min(max(50vw,800px),92vw,105svh)] aspect-[1159/912]">
+                        <BoardTeaser variant="desktop" />
+                    </div>
+                ) : (
+                    <div className="relative w-[min(100%,1031px,80svh)] aspect-[1031/1024]">
+                        <BoardTeaser variant="mobile" />
+                    </div>
+                )}
             </div>
 
         </section>

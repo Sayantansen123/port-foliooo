@@ -8,6 +8,12 @@ const RED = "#e60000";
 const NAVY = "#29274D";
 const easing = [0.16, 1, 0.3, 1];
 const spring = [0.34, 1.56, 0.64, 1];
+// one in-view trigger per list; children fade up one after another
+const STAGGER = { hidden: {}, show: { transition: { staggerChildren: 0.05 } } };
+const ITEM = {
+    hidden: { opacity: 0, y: 8 },
+    show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: easing } },
+};
 const NOTE_COLORS = ["#fff4a8", "#ffd6d6", "#d9ecff", "#dff5d8", "#f1e1ff"];
 
 /* ------------------------------------------------------------------ */
@@ -25,7 +31,6 @@ const Chapter = ({ date, current = false, children }) => (
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.5, ease: spring }}
         >
-            {current && <span className="absolute inset-0 rounded-full animate-ping" style={{ background: RED, opacity: 0.4 }} />}
         </motion.div>
         <motion.p
             className="font-finger text-xs md:text-sm text-black/55 mb-3"
@@ -37,11 +42,11 @@ const Chapter = ({ date, current = false, children }) => (
             {date}
         </motion.p>
         <motion.article
-            className="relative rounded-2xl bg-white p-4 sm:p-5 md:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.08)] border border-black/5"
-            initial={{ opacity: 0, y: 50, rotate: -1 }}
-            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.8, ease: easing }}
+            className="relative rounded-2xl bg-white p-4 sm:p-5 md:p-8 shadow-[0_4px_14px_rgba(0,0,0,0.07)] border border-black/5"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.6, ease: easing }}
         >
             {children}
         </motion.article>
@@ -145,7 +150,7 @@ const MigrationBoard = ({ rows }) => {
                         <li key={r.to.label} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-2 md:gap-4">
                             {/* old */}
                             <span
-                                className={`relative min-w-0 flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-2.5 py-2 text-[10px] sm:text-[11px] md:text-sm leading-tight font-finger transition-all duration-500 ${
+                                className={`relative min-w-0 flex items-center gap-1.5 sm:gap-2 rounded-lg px-2 sm:px-2.5 py-2 text-[10px] sm:text-[11px] md:text-sm leading-tight font-finger transition-colors duration-500 ${
                                     v4 ? "bg-black/5 text-black/35" : "bg-white text-black shadow-sm"
                                 }`}
                                 style={{ transitionDelay: `${i * 80}ms` }}
@@ -232,19 +237,11 @@ const NoteBoard = ({ areas }) => {
                             role="tab"
                             aria-selected={on}
                             onClick={() => setActive(a.id)}
-                            className={`relative font-finger text-xs md:text-sm px-3 py-1.5 rounded-full transition-colors ${
-                                on ? "text-white" : "text-black/70 bg-black/5 hover:bg-black/10"
+                            className={`font-finger text-xs md:text-sm px-3 py-1.5 rounded-full transition-colors duration-300 ${
+                                on ? "text-white bg-[#e60000]" : "text-black/70 bg-black/5 hover:bg-black/10"
                             }`}
                         >
-                            {on && (
-                                <motion.span
-                                    layoutId="note-tab"
-                                    className="absolute inset-0 rounded-full"
-                                    style={{ background: RED }}
-                                    transition={{ duration: 0.35, ease: easing }}
-                                />
-                            )}
-                            <span className="relative">
+                            <span>
                                 {a.label} <span className={on ? "text-white/70" : "text-black/40"}>({a.items.length})</span>
                             </span>
                         </button>
@@ -252,20 +249,24 @@ const NoteBoard = ({ areas }) => {
                 })}
             </div>
 
-            <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4" role="tabpanel">
-                <AnimatePresence mode="popLayout">
+            <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                    key={active}
+                    className="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-4"
+                    role="tabpanel"
+                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                >
                     {area.items.map((item, i) => {
                         const tilt = ((i * 37) % 7) - 3;
                         return (
                             <motion.div
-                                key={`${active}-${item}`}
-                                className="relative rounded-sm p-3 pt-5 min-h-[84px] md:min-h-[100px] shadow-[0_6px_14px_rgba(0,0,0,0.1)] font-finger text-[11px] md:text-sm text-black/85 leading-snug"
+                                key={item}
+                                className="relative rounded-sm p-3 pt-5 min-h-[84px] md:min-h-[100px] shadow-[0_3px_8px_rgba(0,0,0,0.1)] font-finger text-[11px] md:text-sm text-black/85 leading-snug"
                                 style={{ background: NOTE_COLORS[i % NOTE_COLORS.length] }}
-                                initial={{ opacity: 0, y: -24, rotate: tilt * 3 }}
+                                initial={{ opacity: 0, y: -16, rotate: tilt * 2 }}
                                 animate={{ opacity: 1, y: 0, rotate: tilt }}
-                                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.15 } }}
-                                transition={{ delay: i * 0.05, duration: 0.5, ease: spring }}
-                                whileHover={{ rotate: 0, scale: 1.05, zIndex: 2 }}
+                                transition={{ delay: i * 0.04, duration: 0.4, ease: spring }}
+                                whileHover={{ rotate: 0, scale: 1.05 }}
                             >
                                 <span
                                     aria-hidden="true"
@@ -276,8 +277,8 @@ const NoteBoard = ({ areas }) => {
                             </motion.div>
                         );
                     })}
-                </AnimatePresence>
-            </div>
+                </motion.div>
+            </AnimatePresence>
         </div>
     );
 };
@@ -292,9 +293,6 @@ export const Experience = () => {
 
     return (
         <section className="relative min-h-screen bg-[#faf8f4] overflow-x-hidden">
-            {/* faint canvas texture */}
-            <img src="/bg-white.png" alt="" className="fixed inset-0 w-full h-full object-cover opacity-40 pointer-events-none" />
-
             <div className="relative max-w-5xl mx-auto px-4 md:px-8 pt-24 md:pt-28 pb-10">
                 {/* header */}
                 <motion.h1
@@ -352,12 +350,7 @@ export const Experience = () => {
                             {FULL_TIME.project.name}
                         </h3>
                         <span className="relative overflow-hidden font-finger text-[10px] md:text-xs px-2.5 py-1 rounded-full text-white" style={{ background: NAVY }}>
-                            <motion.span
-                                aria-hidden="true"
-                                className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                                animate={{ x: ["-120%", "260%"] }}
-                                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                            />
+                            <span aria-hidden="true" className="exp-shimmer absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                             <span className="relative">{FULL_TIME.project.status}</span>
                         </span>
                     </div>
@@ -368,38 +361,44 @@ export const Experience = () => {
                     <div className="mt-7 grid md:grid-cols-[1.4fr_1fr] gap-6 md:gap-10">
                         <div>
                             <p className="font-bebas text-xl md:text-2xl text-black">what I&apos;m building</p>
-                            <ul className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-2">
-                                {FULL_TIME.building.map((b, i) => (
+                            <motion.ul
+                                className="mt-2 grid sm:grid-cols-2 gap-x-4 gap-y-2"
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={{ once: true, amount: 0.2 }}
+                                variants={STAGGER}
+                            >
+                                {FULL_TIME.building.map((b) => (
                                     <motion.li
                                         key={b}
                                         className="flex items-start gap-2 font-finger text-xs md:text-sm text-black/80"
-                                        initial={{ opacity: 0, x: -8 }}
-                                        whileInView={{ opacity: 1, x: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ delay: i * 0.05, duration: 0.4 }}
+                                        variants={ITEM}
                                     >
                                         <FaCheck className="mt-0.5 shrink-0 text-[10px] md:text-xs" style={{ color: RED }} />
                                         {b}
                                     </motion.li>
                                 ))}
-                            </ul>
+                            </motion.ul>
                         </div>
                         <div>
                             <p className="font-bebas text-xl md:text-2xl text-black">also got my hands on</p>
-                            <div className="mt-2 flex flex-wrap gap-2">
-                                {FULL_TIME.exposure.map((e, i) => (
+                            <motion.div
+                                className="mt-2 flex flex-wrap gap-2"
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={{ once: true, amount: 0.2 }}
+                                variants={STAGGER}
+                            >
+                                {FULL_TIME.exposure.map((e) => (
                                     <motion.span
                                         key={e}
                                         className="font-finger text-[11px] md:text-sm px-3 py-1 rounded-full border-2 border-dashed border-black/20 text-black/75"
-                                        initial={{ opacity: 0, scale: 0.7 }}
-                                        whileInView={{ opacity: 1, scale: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ delay: i * 0.06, duration: 0.4, ease: spring }}
+                                        variants={ITEM}
                                     >
                                         {e}
                                     </motion.span>
                                 ))}
-                            </div>
+                            </motion.div>
                         </div>
                     </div>
                 </Chapter>
@@ -414,15 +413,18 @@ export const Experience = () => {
                     />
                     <p className="font-finger text-black/75 text-xs md:text-base mt-4 max-w-3xl">{INTERNSHIP.summary}</p>
 
-                    <div className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2 md:gap-4">
-                        {INTERNSHIP.stats.map((s, i) => (
+                    <motion.div
+                        className="mt-5 grid grid-cols-3 gap-1.5 sm:gap-2 md:gap-4"
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={{ once: true, amount: 0.3 }}
+                        variants={STAGGER}
+                    >
+                        {INTERNSHIP.stats.map((s) => (
                             <motion.div
                                 key={s.label}
                                 className="rounded-xl bg-[#faf8f4] p-2 sm:p-3 md:p-4 text-center"
-                                initial={{ opacity: 0, y: 16 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ delay: i * 0.1, duration: 0.5, ease: easing }}
+                                variants={ITEM}
                             >
                                 <div className="font-bebas text-3xl md:text-5xl leading-none" style={{ color: RED }}>
                                     {s.value}
@@ -430,7 +432,7 @@ export const Experience = () => {
                                 <div className="font-finger text-[10px] md:text-sm text-black/65 mt-1 leading-tight">{s.label}</div>
                             </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
 
                     <NoteBoard areas={INTERNSHIP.areas} />
 

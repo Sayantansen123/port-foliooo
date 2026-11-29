@@ -39,7 +39,7 @@ export const BoardTeaser = ({ variant = "desktop", delay = 2.6 }) => {
                     />
                     <div className="aspect-[4/5] overflow-hidden bg-[#ececec]">
                         <img
-                            src="/about-hero-eyes-closed.png"
+                            src="/about-hero-eyes-closed.webp"
                             alt=""
                             draggable={false}
                             className="w-full h-full object-cover object-top grayscale transition duration-500 group-hover:grayscale-0 group-hover:scale-105"
@@ -69,15 +69,18 @@ export const BoardTeaser = ({ variant = "desktop", delay = 2.6 }) => {
             {/* Curvy arrow — draws itself, then gently nudges toward the photo */}
             <motion.svg
                 viewBox={arrow.viewBox}
-                className="absolute overflow-visible pointer-events-none"
-                style={{ left: arrow.left, top: arrow.top, width: arrow.width }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1, x: [0, arrow.nudge.x, 0], y: [0, arrow.nudge.y, 0] }}
-                transition={{
-                    opacity: { delay: delay + 0.6, duration: 0.2 },
-                    x: { delay: delay + 2, duration: 1.4, repeat: Infinity, ease: "easeInOut" },
-                    y: { delay: delay + 2, duration: 1.4, repeat: Infinity, ease: "easeInOut" },
+                className="teaser-nudge absolute overflow-visible pointer-events-none"
+                style={{
+                    left: arrow.left,
+                    top: arrow.top,
+                    width: arrow.width,
+                    "--nx": `${arrow.nudge.x}px`,
+                    "--ny": `${arrow.nudge.y}px`,
+                    animationDelay: `${delay + 2}s`,
                 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: delay + 0.6, duration: 0.2 }}
             >
                 <motion.path
                     d={arrow.path}

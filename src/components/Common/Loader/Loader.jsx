@@ -8,17 +8,17 @@ const MAX_SECONDS = 9; // never block the site longer than this
 
 // images the first pages need, fetched while the bird is being drawn
 const PRELOAD = [
-    "/hero.png",
-    "/hero-color.png",
-    "/hero-mobile.png",
-    "/hero-mobile-color.png",
+    "/hero.webp",
+    "/hero-color.webp",
+    "/hero-mobile.webp",
+    "/hero-mobile-color.webp",
     "/brush.svg",
-    "/bg-white.png",
-    "/bg-color.png",
-    "/about-hero.png",
-    "/about-hero-eyes-closed.png",
-    "/about-hero-down.png",
-    "/board.png",
+    "/bg-white.webp",
+    "/bg-color.webp",
+    "/about-hero.webp",
+    "/about-hero-eyes-closed.webp",
+    "/about-hero-down.webp",
+    "/board.webp",
 ];
 
 const preload = (src) =>

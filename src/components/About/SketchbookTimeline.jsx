@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { HiX } from "react-icons/hi";
 
 const RED = "#e60000";
@@ -53,14 +54,6 @@ const OPEN = 0.5;
 const STEP = 1.5;
 const at = (i) => OPEN + i * STEP;
 
-// render only the layout that fits — the hidden one would still be animating
-const WIDE_QUERY = "(min-width: 768px)";
-const subscribeWide = (cb) => {
-    const mq = window.matchMedia(WIDE_QUERY);
-    mq.addEventListener("change", cb);
-    return () => mq.removeEventListener("change", cb);
-};
-const useIsWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => true);
 
 const labelStyle = (p, L) => {
     const left = `${(p.x / L.w) * 100}%`;
@@ -170,7 +163,8 @@ const Drawing = ({ variant, className }) => {
  * Mount it inside <AnimatePresence> so it closes smoothly.
  */
 export const SketchbookTimeline = ({ onClose, continueLabel, autoAdvance = 4 }) => {
-    const isWide = useIsWide();
+    // render only the layout that fits — the hidden one would still be animating
+    const isWide = useMediaQuery("(min-width: 768px)", true);
 
     // once the drawing is finished, move on by itself after a few seconds
     const drawnAt = at(MILESTONES.length - 1) + 0.8;
