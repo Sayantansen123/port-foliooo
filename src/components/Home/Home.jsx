@@ -45,6 +45,8 @@ export const Home = () => {
                     {/* B&W Base */}
                     <img
                         src="/hero.webp"
+                        fetchPriority="high"
+                        decoding="async"
                         alt="Hero"
                         className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                     />
@@ -61,6 +63,8 @@ export const Home = () => {
                     >
                         <img
                             src="/hero-color.webp"
+                        fetchPriority="high"
+                        decoding="async"
                             alt="Hero Color"
                             className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
                             style={{
@@ -81,6 +85,8 @@ export const Home = () => {
                     {/* B&W Base */}
                     <img
                         src="/hero-mobile.webp"
+                        fetchPriority="high"
+                        decoding="async"
                         alt="Hero"
                         className="w-[min(100%,1031px,80svh)] object-cover"
                     />
@@ -97,6 +103,8 @@ export const Home = () => {
                     >
                         <img
                             src="/hero-mobile-color.webp"
+                        fetchPriority="high"
+                        decoding="async"
                             alt="Hero Color"
                             className="w-[min(100%,1031px,80svh)] object-cover"
                             style={{

@@ -23,19 +23,31 @@ const Projects = lazy(pages.projects);
 const Contact = lazy(pages.contact);
 const ComingSoon = lazy(pages.notFound);
 
+// the page you landed on: its code must be loaded before the loader lets go
+const ROUTE_PAGE = {
+  '/': 'home',
+  '/about': 'about',
+  '/skills': 'skills',
+  '/experience': 'experience',
+  '/projects': 'projects',
+  '/contact': 'contact',
+};
+const firstPage = pages[ROUTE_PAGE[window.location.pathname.replace(/\/+$/, '') || '/'] || 'notFound']().catch(() => {});
+
 function App() {
   // first visit: draw the bird while the key images load, then show the site
   const [loaded, setLoaded] = useState(false);
 
-  // fetch every page's code while the bird is being drawn, so moving between pages is instant
+  // the other pages' code, once the first page is showing (so it never slows the first one down)
   useEffect(() => {
+    if (!loaded) return;
     Object.values(pages).forEach((load) => load().catch(() => {}));
-  }, []);
+  }, [loaded]);
 
   return (
     <ThemeProvider>
       <AnimatePresence>
-        {!loaded && <Loader key="loader" onDone={() => setLoaded(true)} />}
+        {!loaded && <Loader key="loader" waitFor={firstPage} onDone={() => setLoaded(true)} />}
       </AnimatePresence>
 
       {loaded && (

@@ -6,8 +6,6 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    // minify CSS with Lightning CSS (smallest output)
-    cssMinify: 'lightningcss',
     rolldownOptions: {
       output: {
         // libraries in their own long-cached files, separate from the site's code

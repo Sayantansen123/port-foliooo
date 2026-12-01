@@ -5,10 +5,27 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="theme-color" content="#29274D" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Finger+Paint&display=swap" />
     <title>Sayantan Sen · Creative Developer</title>
+    <!-- start the first page's images right away, before any JS loads (keep in sync with src/criticalAssets.js) -->
+    <script>
+      (function () {
+        var path = location.pathname.replace(/\/+$/, "") || "/";
+        var desktop = window.matchMedia("(min-width: 1024px)").matches;
+        var images = {
+          "/": desktop ? ["/hero.webp", "/hero-color.webp"] : ["/hero-mobile.webp", "/hero-mobile-color.webp"],
+          "/about": ["/bg-white.webp", "/bg-color.webp", "/about-hero-eyes-closed.webp"],
+          "/skills": ["/bg-white.webp", "/bg-color.webp"]
+        }[path] || [];
+        images.forEach(function (src) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.href = src;
+          link.setAttribute("fetchpriority", "high");
+          document.head.appendChild(link);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

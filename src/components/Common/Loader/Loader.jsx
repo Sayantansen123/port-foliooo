@@ -1,58 +1,53 @@
 import { motion } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BIRD_STROKES, BIRD_VIEWBOX } from "./birdPaths";
+import { criticalImagesFor, loadImage, loadLater } from "../../../criticalAssets";
 
 const DRAW_SECONDS = 2.8; // time for the pencil to finish the whole bird
 const MIN_SECONDS = DRAW_SECONDS + 0.6; // keep the finished sketch on screen a moment
-const MAX_SECONDS = 9; // never block the site longer than this
-
-// images the first pages need, fetched while the bird is being drawn
-const PRELOAD = [
-    "/hero.webp",
-    "/hero-color.webp",
-    "/hero-mobile.webp",
-    "/hero-mobile-color.webp",
-    "/brush.svg",
-    "/bg-white.webp",
-    "/bg-color.webp",
-    "/about-hero.webp",
-    "/about-hero-eyes-closed.webp",
-    "/about-hero-down.webp",
-    "/board.webp",
-    "/avatar-pixel.webp",
-];
-
-const preload = (src) =>
-    new Promise((resolve) => {
-        const img = new Image();
-        img.onload = img.onerror = resolve;
-        img.src = src;
-    });
+// safety net only: on a dead connection, don't hold the site forever
+const SAFETY_SECONDS = 30;
 
 const N = BIRD_STROKES.length;
 
 /**
  * First-visit loader: the bird sketch is drawn stroke by stroke (bold
  * structure first, then the hatching), then it flies off.
- * Calls onDone once the drawing has finished AND the key images are loaded.
+ * Calls onDone only when the drawing has finished AND everything the first
+ * page needs is ready: its images (downloaded + decoded), the fonts and the
+ * page's code (`waitFor`). The rest is fetched afterwards at low priority.
  */
-export const Loader = ({ onDone }) => {
+export const Loader = ({ onDone, waitFor }) => {
     const done = useRef(onDone);
+    const [critical] = useState(() => criticalImagesFor(window.location.pathname));
+    const [progress, setProgress] = useState({ ready: 0, total: critical.length });
+    const [slow, setSlow] = useState(false); // drawing finished but still waiting
     useEffect(() => {
         done.current = onDone;
     }, [onDone]);
 
     useEffect(() => {
         let cancelled = false;
+        const images = critical.map((src) =>
+            loadImage(src, "high").then(() => {
+                if (!cancelled) setProgress((p) => ({ ...p, ready: p.ready + 1 }));
+            })
+        );
+        const ready = Promise.all([...images, document.fonts?.ready, waitFor].filter(Boolean));
         const minTime = new Promise((r) => setTimeout(r, MIN_SECONDS * 1000));
-        const assets = Promise.all([...PRELOAD.map(preload), document.fonts?.ready].filter(Boolean));
-        const maxTime = new Promise((r) => setTimeout(r, MAX_SECONDS * 1000));
-        Promise.race([Promise.all([minTime, assets]), maxTime]).then(() => {
-            if (!cancelled) done.current?.();
+        const safety = new Promise((r) => setTimeout(r, SAFETY_SECONDS * 1000));
+        minTime.then(() => !cancelled && setSlow(true));
+
+        Promise.race([Promise.all([minTime, ready]), safety]).then(() => {
+            if (cancelled) return;
+            done.current?.();
+            loadLater(critical); // the other pages' images, one at a time
         });
         return () => {
             cancelled = true;
         };
+        // run once on first load
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (
@@ -97,9 +92,26 @@ export const Loader = ({ onDone }) => {
                 exit={{ opacity: 0 }}
                 transition={{ delay: 0.4, duration: 0.6 }}
             >
-                sketching something for you
+                {slow && progress.ready < progress.total ? "mixing the last colours" : "sketching something for you"}
                 <span className="loader-dots" />
             </motion.p>
+
+            {/* only shown on a slow connection, once the bird is finished */}
+            {slow && progress.ready < progress.total && (
+                <motion.div className="mt-3 w-40" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <div className="h-1 rounded-full bg-black/10 overflow-hidden">
+                        <motion.div
+                            className="h-full rounded-full bg-[#e60000]"
+                            style={{ transformOrigin: "left center" }}
+                            animate={{ scaleX: progress.total ? progress.ready / progress.total : 0 }}
+                            transition={{ duration: 0.4 }}
+                        />
+                    </div>
+                    <p className="mt-1 text-center font-finger text-[10px] text-black/40">
+                        {progress.ready} / {progress.total} images
+                    </p>
+                </motion.div>
+            )}
         </motion.div>
     );
 };
