@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useReducer, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FaPlay, FaRedo, FaLayerGroup } from "react-icons/fa";
 import { SKILLS, GROUPS, FINAL, BASE_GROUPS, membersOf } from "./skillsData";
 
@@ -91,8 +91,10 @@ const sag = (a, b) => {
 /* ------------------------------------------------------------------ */
 export const Skills = () => {
     const location = useLocation();
+    const navigate = useNavigate();
     const [state, dispatch] = useReducer(reducer, initialState);
     const [autoplay, setAutoplay] = useState(false);
+    const [flood, setFlood] = useState(null); // { x, y } where the red paint starts
 
     const boardRef = useRef(null);
     const stateRef = useRef(state);
@@ -190,6 +192,14 @@ export const Skills = () => {
         autoTimers.current = [];
     };
     useEffect(() => clearAuto, []);
+
+    // next chapter: red paint floods from the button, then the Experience page
+    const goToExperience = (e) => {
+        if (flood) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        setFlood({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        autoTimers.current.push(setTimeout(() => navigate("/experience", { state: { fromPaint: true } }), 1000));
+    };
 
     const reset = () => {
         clearAuto();
@@ -476,13 +486,14 @@ export const Skills = () => {
                             </p>
 
                             <div className="mt-6 flex justify-center gap-3 flex-wrap">
-                                <Link
-                                    to="/projects"
+                                <button
+                                    type="button"
+                                    onClick={goToExperience}
                                     className="font-finger text-white text-sm md:text-base px-5 py-2 rounded-full shadow-lg hover:scale-105 transition-transform"
                                     style={{ background: RED }}
                                 >
-                                    see my work →
-                                </Link>
+                                    next: my experience →
+                                </button>
                                 <button
                                     type="button"
                                     onClick={reset}
@@ -534,6 +545,17 @@ export const Skills = () => {
                         </motion.button>
                     )}
                 </div>
+            )}
+
+            {/* leaving for the Experience page */}
+            {flood && (
+                <motion.div
+                    className="fixed inset-0 z-[80]"
+                    style={{ background: RED }}
+                    initial={{ clipPath: `circle(0px at ${flood.x}px ${flood.y}px)` }}
+                    animate={{ clipPath: `circle(150vmax at ${flood.x}px ${flood.y}px)` }}
+                    transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }}
+                />
             )}
 
             {/* arriving from the About page's red paint flood */}

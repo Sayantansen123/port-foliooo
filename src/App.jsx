@@ -8,6 +8,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import { About } from './components/About/About';
 import { Skills } from './components/Skills/Skills';
 import { Experience } from './components/Experience/Experience';
+import { Projects } from './components/Projects/Projects';
+import { Contact } from './components/Contact/Contact';
 import { ComingSoon } from './components/Common/ComingSoon/ComingSoon';
 
 function App() {
@@ -29,8 +31,8 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/skills" element={<Skills />} />
               <Route path="/experience" element={<Experience />} />
-              <Route path="/projects" element={<ComingSoon title="Projects" />} />
-              <Route path="/contact" element={<ComingSoon title="Contact Me" />} />
+              <Route path="/projects" element={<Projects />} />
+              <Route path="/contact" element={<Contact />} />
               <Route path="*" element={<ComingSoon title="404" />} />
             </Routes>
           </div>

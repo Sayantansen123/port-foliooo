@@ -1,0 +1,160 @@
+[
+    {
+        "id": "aqua-guide",
+        "title": "The Aqua Guide",
+        "tagline": "A complete fishkeeping encyclopedia and community",
+        "description": "A comprehensive fish dictionary with species profiles, care data and filters, alongside step-by-step text and video guides. Hobbyists can join groups in the community forum and talk over video and voice calls, while admins run everything from a dedicated portal.",
+        "year": "",
+        "role": "Freelance project",
+        "category": "Web App",
+        "status": "Live",
+        "featured": true,
+        "mainImage": "/projects/aqua-guide/home.webp",
+        "images": [
+            {
+                "src": "/projects/aqua-guide/species.webp",
+                "caption": "Species dictionary"
+            },
+            {
+                "src": "/projects/aqua-guide/text-guides.webp",
+                "caption": "Text guides"
+            },
+            {
+                "src": "/projects/aqua-guide/video-guides.webp",
+                "caption": "Video guides"
+            },
+            {
+                "src": "/projects/aqua-guide/forum.webp",
+                "caption": "Community forum"
+            }
+        ],
+        "techStack": [
+            "TypeScript",
+            "React.js",
+            "Express.js",
+            "TanStack Query",
+            "PostgreSQL"
+        ],
+        "highlights": [
+            "Role-based access for admins, sub-admins, users and guests. Admins manage sub-admins and promote or demote users",
+            "Text and video guides posted by users and sub-admins, published only after admin approval",
+            "Community forum with groups to join, plus video and voice calls",
+            "Admin portal showing which regions users come from and contribute most, along with server stats",
+            "Searchable dictionary of 200+ species with care level, size, temperature and pH filters"
+        ],
+        "links": {
+            "live": "https://theaquaguide.com/",
+            "github": ""
+        },
+        "mainCaption": "Home"
+    },
+    {
+        "id": "very-normal-book",
+        "title": "A Very Normal Book",
+        "tagline": "An interactive storybook portfolio for a creative client",
+        "description": "A portfolio told as a book. Visitors turn the pages of an animated book, and every spread is something to play with, following a creative fashion narrative while keeping the experience simple to use.",
+        "year": "",
+        "role": "Freelance project",
+        "category": "Interactive Website",
+        "status": "Live",
+        "featured": false,
+        "mainImage": "/projects/very-normal-book/apple-of-my-eye.webp",
+        "mainCaption": "Apple of my eye",
+        "images": [
+            {
+                "src": "/projects/very-normal-book/cover.webp",
+                "caption": "The cover"
+            },
+            {
+                "src": "/projects/very-normal-book/spill-the-beans.webp",
+                "caption": "Spill the beans"
+            },
+            {
+                "src": "/projects/very-normal-book/find-the-elephant.webp",
+                "caption": "Find the elephant"
+            },
+            {
+                "src": "/projects/very-normal-book/all-ears.webp",
+                "caption": "Cover the body with ears"
+            },
+            {
+                "src": "/projects/very-normal-book/flip-mix-create.webp",
+                "caption": "Flip. Mix. Create."
+            }
+        ],
+        "techStack": [
+            "JavaScript",
+            "React",
+            "Tailwind CSS"
+        ],
+        "highlights": [
+            "Fully interactive book-style website with animated page turns",
+            "Complex animations built around a creative fashion narrative",
+            "Click-to-play spreads: spill the beans onto toast, find the elephant with a magnifying glass",
+            "A flip-mix-create randomizer game: 8 limbs, 3 hearts, 9 brains",
+            "\"Apple of my eye\" page where visitors see their own reflection",
+            "Animated GIF artwork throughout the book",
+            "Heavy performance optimization: the original content was slowing the site badly",
+            "Clean UX that keeps the artistic vibe intact"
+        ],
+        "links": {
+            "live": "https://booksap.netlify.app/",
+            "github": ""
+        }
+    },
+    {
+        "id": "bank-statement-analyzer",
+        "title": "Bank Statement Analyzer & EWS Generator",
+        "tagline": "Turns bank statements and GST data into lending insights and early warnings",
+        "description": "A lending intelligence platform. It analyses customers' bank statements and GST filings to surface income, spending and investment patterns, predicts how likely a borrower is to repay, and raises early-warning signals before a loan turns risky.",
+        "year": "2025",
+        "role": "Freelance project",
+        "category": "Web App",
+        "status": "Ongoing",
+        "featured": false,
+        "mainImage": "/projects/bank-statement-analyzer/business-profile.webp",
+        "mainCaption": "Business borrower profile",
+        "images": [
+            {
+                "src": "/projects/bank-statement-analyzer/dashboard.webp",
+                "caption": "Enterprise dashboard"
+            },
+            {
+                "src": "/projects/bank-statement-analyzer/income-analysis.webp",
+                "caption": "Income analysis"
+            },
+            {
+                "src": "/projects/bank-statement-analyzer/investments.webp",
+                "caption": "Investment distribution"
+            },
+            {
+                "src": "/projects/bank-statement-analyzer/repayment-prediction.webp",
+                "caption": "Repayment prediction"
+            },
+            {
+                "src": "/projects/bank-statement-analyzer/early-warning.webp",
+                "caption": "Early warning signals"
+            }
+        ],
+        "techStack": [
+            "React.js",
+            "TypeScript",
+            "Tailwind CSS",
+            "FastAPI"
+        ],
+        "highlights": [
+            "User authentication with JWT and refresh tokens, improving session handling",
+            "Customer management with CRUD APIs and Excel bulk upload, cutting repetitive manual data entry",
+            "Customer dashboard showing income, spending and misuse patterns, making analysis faster",
+            "Real-time loan alerts through Firebase notifications, with FCM tokens sent from the frontend to the backend",
+            "Bank statement breakdown by income, spending, investment, loan and savings over recent, 3, 6 and 12-month windows",
+            "Business borrower profiles built from GST data: turnover, ITC utilisation, compliance, profit proxy and risk level",
+            "Repayment prediction with a strength score, exposure multiplier and component scores for turnover, compliance, buyer quality and margin",
+            "Early warning system that tracks GST-based signals by severity, such as high buyer concentration"
+        ],
+        "links": {
+            "live": "",
+            "github": ""
+        }
+    }
+]

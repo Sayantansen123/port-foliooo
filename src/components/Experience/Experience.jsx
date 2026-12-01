@@ -1,6 +1,6 @@
 import { motion, AnimatePresence, useInView, useScroll, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaCheck } from "react-icons/fa";
 import { FULL_TIME, INTERNSHIP, FREELANCE } from "./experienceData";
 
@@ -287,6 +287,7 @@ const NoteBoard = ({ areas }) => {
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 export const Experience = () => {
+    const location = useLocation();
     const timelineRef = useRef(null);
     const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 75%", "end 75%"] });
     const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -467,6 +468,17 @@ export const Experience = () => {
                     let&apos;s <Brushed>sketch it together</Brushed> →
                 </Link>
             </div>
+
+            {/* arriving from the Skills page's red paint flood */}
+            {location.state?.fromPaint && (
+                <motion.div
+                    className="fixed inset-0 z-[80] pointer-events-none"
+                    style={{ background: RED }}
+                    initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                    animate={{ clipPath: "inset(0% 0% 100% 0%)" }}
+                    transition={{ delay: 0.15, duration: 0.9, ease: easing }}
+                />
+            )}
         </section>
     );
 };

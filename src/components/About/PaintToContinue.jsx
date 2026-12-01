@@ -106,7 +106,7 @@ export const PaintToContinue = ({ to = "/skills", label = "my skills", className
             {/* paint flood that carries the visitor to the next page */}
             {flood && (
                 <motion.div
-                    className="fixed inset-0 z-[80] pointer-events-auto"
+                    className="fixed inset-0 z-80 pointer-events-auto"
                     style={{ background: RED }}
                     initial={{ clipPath: `circle(0px at ${flood.x}px ${flood.y}px)` }}
                     animate={{ clipPath: `circle(150vmax at ${flood.x}px ${flood.y}px)` }}

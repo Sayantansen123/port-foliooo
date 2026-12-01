@@ -299,3 +299,35 @@ ol {
   0%, 100% { translate: 0 0; }
   50% { translate: var(--nx, 0) var(--ny, 0); }
 }
+
+/* Contact: contribution graph that paints itself in */
+.contrib {
+  --cell: 10px;
+  --cell-gap: 3px;
+  --cell-step: calc(var(--cell) + var(--cell-gap));
+}
+
+@media (min-width: 768px) {
+  .contrib {
+    --cell: 13px;
+    --cell-gap: 4px;
+  }
+}
+
+.contrib-cell {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.contrib-in .contrib-cell {
+  animation: contrib-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) forwards;
+}
+
+@keyframes contrib-pop {
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contrib-cell { opacity: 1; transform: none; }
+  .contrib-in .contrib-cell { animation: none; }
+}
