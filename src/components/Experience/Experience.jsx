@@ -1,6 +1,6 @@
 import { motion, AnimatePresence, useInView, useScroll, useSpring } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaCheck } from "react-icons/fa";
 import { FULL_TIME, INTERNSHIP, FREELANCE } from "./experienceData";
 
@@ -288,6 +288,18 @@ const NoteBoard = ({ areas }) => {
 /* ------------------------------------------------------------------ */
 export const Experience = () => {
     const location = useLocation();
+    const navigate = useNavigate();
+    const [flood, setFlood] = useState(null); // { x, y } where the red paint starts
+    const leaveTimer = useRef(null);
+    useEffect(() => () => clearTimeout(leaveTimer.current), []);
+
+    // next chapter: red paint floods from the button, then the Projects page
+    const goToProjects = (e) => {
+        if (flood) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        setFlood({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        leaveTimer.current = setTimeout(() => navigate("/projects", { state: { fromPaint: true } }), 1000);
+    };
     const timelineRef = useRef(null);
     const { scrollYProgress } = useScroll({ target: timelineRef, offset: ["start 75%", "end 75%"] });
     const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
@@ -461,13 +473,28 @@ export const Experience = () => {
                 </Chapter>
             </div>
 
-            {/* next chapter */}
+            {/* next chapter → Projects */}
             <div className="relative max-w-5xl mx-auto px-4 md:px-8 pb-24 text-center">
-                <p className="font-finger text-black/50 text-sm md:text-base">the next page is still blank...</p>
-                <Link to="/contact" className="inline-block mt-2 font-bebas text-3xl md:text-5xl text-black hover:opacity-80 transition-opacity">
-                    let&apos;s <Brushed>sketch it together</Brushed> →
-                </Link>
+                <p className="font-finger text-black/50 text-sm md:text-base">that&apos;s the story so far. now see what it built...</p>
+                <button
+                    type="button"
+                    onClick={goToProjects}
+                    className="inline-block mt-2 font-bebas text-3xl md:text-5xl text-black hover:opacity-80 transition-opacity"
+                >
+                    next: <Brushed>my projects</Brushed> →
+                </button>
             </div>
+
+            {/* leaving for the Projects page */}
+            {flood && (
+                <motion.div
+                    className="fixed inset-0 z-[80]"
+                    style={{ background: RED }}
+                    initial={{ clipPath: `circle(0px at ${flood.x}px ${flood.y}px)` }}
+                    animate={{ clipPath: `circle(150vmax at ${flood.x}px ${flood.y}px)` }}
+                    transition={{ duration: 1, ease: [0.65, 0, 0.35, 1] }}
+                />
+            )}
 
             {/* arriving from the Skills page's red paint flood */}
             {location.state?.fromPaint && (

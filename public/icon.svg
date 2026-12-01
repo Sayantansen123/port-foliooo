@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- navy canvas (same as the menu button) -->
+  <rect width="64" height="64" rx="15" fill="#29274D"/>
+  <!-- faint paper texture stroke behind -->
+  <path d="M8 50 C 22 44, 40 56, 58 46" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="10" stroke-linecap="round"/>
+  <!-- the S, painted in one red brush stroke -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 17 C 40 10, 22 10, 20.5 20 C 19 30, 45 29.5, 44 42 C 43 54, 22 55, 17 46" stroke="#e60000" stroke-width="9.5"/>
+    <!-- dry-brush bristle streaks -->
+    <path d="M45 17 C 40 10, 22 10, 20.5 20 C 19 30, 45 29.5, 44 42 C 43 54, 22 55, 17 46" stroke="#ff7a7a" stroke-width="1.6" stroke-dasharray="7 5" stroke-opacity="0.85" transform="translate(-1.6 -1.4)"/>
+    <path d="M45 17 C 40 10, 22 10, 20.5 20 C 19 30, 45 29.5, 44 42 C 43 54, 22 55, 17 46" stroke="#a30000" stroke-width="1.4" stroke-dasharray="4 7" stroke-opacity="0.7" transform="translate(1.6 1.6)"/>
+  </g>
+  <!-- paint drip off the end of the stroke -->
+  <path d="M20 48.5 V 54" stroke="#e60000" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="20" cy="55.6" r="2.4" fill="#e60000"/>
+</svg>

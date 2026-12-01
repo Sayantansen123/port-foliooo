@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { HiX, HiArrowLeft, HiArrowRight } from "react-icons/hi";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import PROJECTS from "../../data/projects.json";
@@ -73,6 +73,48 @@ const BrowserFrame = ({ src, alt, url, onClick, small = false }) => (
 );
 
 /* ------------------------------------------------------------------ */
+/*  Phones: the project number in layered shades, dropping into place  */
+/* ------------------------------------------------------------------ */
+// back (faintest, lowest) → front (solid red, on top)
+const CASCADE = ["#f6e3e3", "#ffc2c2", "#ff8f8f", "#f04a4a", RED];
+const CASCADE_STEP = 9; // px each shade sits below the one in front
+
+// drop in → hold as a cascade → slide up into one solid number
+const NumberCascade = ({ value }) => (
+    <div aria-hidden="true" className="md:hidden relative select-none font-bebas leading-[0.8] text-[104px] sm:text-[130px] mb-1">
+        {/* invisible copy keeps the size */}
+        <span className="invisible">{value}</span>
+        {CASCADE.map((color, i) => {
+            const depth = CASCADE.length - 1 - i; // 0 = front
+            const spread = depth * CASCADE_STEP;
+            return (
+                <motion.span
+                    key={color}
+                    className="absolute left-0 top-0"
+                    style={{ color, zIndex: i }}
+                    variants={{
+                        hidden: { opacity: 0, y: -70 },
+                        show: {
+                            opacity: 1,
+                            y: [-70, spread + 6, spread, spread, 0],
+                            transition: {
+                                delay: 0.1 * i,
+                                duration: 1.9,
+                                times: [0, 0.22, 0.32, 0.72, 1],
+                                ease: ["easeIn", "easeOut", "linear", [0.65, 0, 0.35, 1]],
+                                opacity: { delay: 0.1 * i, duration: 0.2 },
+                            },
+                        },
+                    }}
+                >
+                    {value}
+                </motion.span>
+            );
+        })}
+    </div>
+);
+
+/* ------------------------------------------------------------------ */
 /*  One project = one case-study spread                                */
 /* ------------------------------------------------------------------ */
 const ProjectSpread = ({ project, index, onView }) => {
@@ -93,14 +135,18 @@ const ProjectSpread = ({ project, index, onView }) => {
                 viewport={{ once: true, amount: 0.4 }}
                 variants={STAGGER}
             >
+                {/* phones: shades of the number dropping down in a cascade */}
+                <NumberCascade value={num(index)} />
+
+                {/* tablet / desktop: outlined number beside the title */}
                 <motion.span
                     variants={ITEM}
                     aria-hidden="true"
-                    className="outline-text font-bebas leading-[0.78] text-[96px] sm:text-[130px] md:text-[170px] select-none"
+                    className="hidden md:block outline-text font-bebas leading-[0.78] text-[170px] select-none"
                 >
                     {num(index)}
                 </motion.span>
-                <div className="pb-1 md:pb-3 min-w-0 flex-1">
+                <div className="pb-1 md:pb-3 min-w-0 flex-1 basis-full md:basis-auto">
                     <motion.p variants={ITEM} className="font-finger text-xs md:text-sm text-black/55 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {meta.map((m, i) => (
                             <span key={m}>
@@ -384,6 +430,7 @@ const Viewer = ({ project, start, onClose }) => {
 /*  Page                                                               */
 /* ------------------------------------------------------------------ */
 export const Projects = () => {
+    const location = useLocation();
     const categories = useMemo(() => ["All", ...new Set(PROJECTS.map((p) => p.category).filter(Boolean))], []);
     const [filter, setFilter] = useState("All");
     const [viewing, setViewing] = useState(null); // { index, start }
@@ -508,6 +555,17 @@ export const Projects = () => {
             <AnimatePresence>
                 {viewing && <Viewer key="viewer" project={PROJECTS[viewing.index]} start={viewing.start} onClose={close} />}
             </AnimatePresence>
+
+            {/* arriving from the Experience page's red paint flood */}
+            {location.state?.fromPaint && (
+                <motion.div
+                    className="fixed inset-0 z-[80] pointer-events-none"
+                    style={{ background: RED }}
+                    initial={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                    animate={{ clipPath: "inset(0% 0% 100% 0%)" }}
+                    transition={{ delay: 0.15, duration: 0.9, ease: easing }}
+                />
+            )}
         </section>
     );
 };
