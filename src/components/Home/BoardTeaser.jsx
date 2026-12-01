@@ -1,8 +1,12 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const RED = "#e60000";
 const spring = [0.34, 1.56, 0.64, 1];
+const ZOOM_SECONDS = 0.9; // avatar grows to fill the screen
+const FADE_SECONDS = 0.3; // then fades into the About page's cream
 
 const MotionLink = motion.create(Link);
 
@@ -16,12 +20,33 @@ const MotionLink = motion.create(Link);
  */
 export const BoardTeaser = ({ variant = "desktop", delay = 2.6 }) => {
     const { photo, label, arrow } = variant === "mobile" ? MOBILE_TEASER : DESKTOP_TEASER;
+    const navigate = useNavigate();
+    const imgRef = useRef(null);
+    const timer = useRef(null);
+    const [zoom, setZoom] = useState(null); // where the avatar starts on screen
+
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    // click: zoom the avatar to fill the screen, then open /about
+    // (ctrl / cmd / middle-click still open the link normally)
+    const openAbout = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        if (zoom || !imgRef.current) return;
+        const el = imgRef.current;
+        const r = el.getBoundingClientRect(); // rotated box: use its centre
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        setZoom({ cx: r.left + r.width / 2, cy: r.top + r.height / 2, w, h });
+        timer.current = setTimeout(() => navigate("/about"), (ZOOM_SECONDS + FADE_SECONDS) * 1000);
+    };
 
     return (
         <>
             {/* Pinned polaroid */}
             <MotionLink
                 to="/about"
+                onClick={openAbout}
                 aria-label="Meet me — go to the About page"
                 className="absolute z-10 pointer-events-auto block group"
                 style={{ left: photo.left, top: photo.top, width: photo.width, rotate: photo.rotate }}
@@ -37,12 +62,15 @@ export const BoardTeaser = ({ variant = "desktop", delay = 2.6 }) => {
                         className="absolute left-1/2 -top-[6%] -translate-x-1/2 w-[16%] aspect-square rounded-full shadow-[0_2px_3px_rgba(0,0,0,0.4)]"
                         style={{ background: `radial-gradient(circle at 35% 35%, #ff6b6b, ${RED} 60%, #8a0000)` }}
                     />
-                    <div className="aspect-[4/5] overflow-hidden bg-[#ececec]">
+                    <div className="aspect-[561/655] overflow-hidden bg-[#6e5a7e]">
+                        {/* pixel-art avatar: keep the pixels crisp when scaled */}
                         <img
-                            src="/about-hero-eyes-closed.webp"
+                            ref={imgRef}
+                            src="/avatar-pixel.webp"
                             alt=""
                             draggable={false}
-                            className="w-full h-full object-cover object-top grayscale transition duration-500 group-hover:grayscale-0 group-hover:scale-105"
+                            className="w-full h-full object-cover grayscale transition duration-500 group-hover:grayscale-0 group-hover:scale-105"
+                            style={{ imageRendering: "pixelated" }}
                         />
                     </div>
 
@@ -105,6 +133,40 @@ export const BoardTeaser = ({ variant = "desktop", delay = 2.6 }) => {
                     transition={{ delay: delay + 1.45, duration: 0.3, ease: "easeOut" }}
                 />
             </motion.svg>
+
+            {/* zoom into the avatar, then fade to the About page */}
+            {zoom &&
+                createPortal(
+                    <div className="fixed inset-0 z-[90] cursor-wait" aria-hidden="true">
+                        <motion.img
+                            src="/avatar-pixel.webp"
+                            alt=""
+                            className="fixed max-w-none shadow-2xl"
+                            style={{
+                                left: zoom.cx - zoom.w / 2,
+                                top: zoom.cy - zoom.h / 2,
+                                width: zoom.w,
+                                height: zoom.h,
+                                imageRendering: "pixelated",
+                            }}
+                            initial={{ x: 0, y: 0, scale: 1, rotate: photo.rotate }}
+                            animate={{
+                                x: window.innerWidth / 2 - zoom.cx,
+                                y: window.innerHeight / 2 - zoom.cy,
+                                scale: Math.max(window.innerWidth / zoom.w, window.innerHeight / zoom.h) * 1.08,
+                                rotate: 0,
+                            }}
+                            transition={{ duration: ZOOM_SECONDS, ease: [0.76, 0, 0.24, 1] }}
+                        />
+                        <motion.div
+                            className="fixed inset-0 bg-[#faf8f4]"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ delay: ZOOM_SECONDS - 0.05, duration: FADE_SECONDS, ease: "easeOut" }}
+                        />
+                    </div>,
+                    document.body
+                )}
         </>
     );
 };

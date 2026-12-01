@@ -19,6 +19,7 @@ const PRELOAD = [
     "/about-hero-eyes-closed.webp",
     "/about-hero-down.webp",
     "/board.webp",
+    "/avatar-pixel.webp",
 ];
 
 const preload = (src) =>
