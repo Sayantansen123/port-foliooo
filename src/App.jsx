@@ -4,6 +4,7 @@ import { AnimatePresence } from 'framer-motion';
 import { Loader } from './components/Common/Loader/Loader';
 import { Navbar } from './components/Common/NavBar/Navbar';
 import { ThemeProvider } from './context/ThemeContext';
+import { SiteReadyContext } from './context/siteReady';
 
 // each page is its own file, downloaded separately
 const pages = {
@@ -37,6 +38,8 @@ const firstPage = pages[ROUTE_PAGE[window.location.pathname.replace(/\/+$/, '') 
 function App() {
   // first visit: draw the bird while the key images load, then show the site
   const [loaded, setLoaded] = useState(false);
+  // true once the loader has fully faded out, so page intros start in view
+  const [introDone, setIntroDone] = useState(false);
 
   // the other pages' code, once the first page is showing (so it never slows the first one down)
   useEffect(() => {
@@ -46,11 +49,12 @@ function App() {
 
   return (
     <ThemeProvider>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => setIntroDone(true)}>
         {!loaded && <Loader key="loader" waitFor={firstPage} onDone={() => setLoaded(true)} />}
       </AnimatePresence>
 
       {loaded && (
+        <SiteReadyContext.Provider value={introDone}>
         <div>
           <Navbar />
           <Suspense fallback={<div className="min-h-screen bg-[#faf8f4]" />}>
@@ -65,6 +69,7 @@ function App() {
             </Routes>
           </Suspense>
         </div>
+        </SiteReadyContext.Provider>
       )}
     </ThemeProvider>
   );

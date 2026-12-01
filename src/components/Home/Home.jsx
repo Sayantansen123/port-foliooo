@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { BoardTeaser } from './BoardTeaser'
 import { useIsDesktop } from '../../hooks/useMediaQuery'
+import { useSiteReady } from '../../context/siteReady'
+import { loadImage } from '../../criticalAssets'
 
 const text = "Sayantan Sen."
 
@@ -32,95 +35,86 @@ const letterVariants = {
     },
 }
 
+const HIDDEN_CLIP = { clipPath: "inset(100% 100% 50% 100%)" }
+const SHOWN_CLIP = { clipPath: "inset(0% 0% 0% 0%)" }
+const BRUSH_MASK = {
+    WebkitMaskImage: "url('/brush.svg')",
+    WebkitMaskSize: "90%",
+    WebkitMaskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskImage: "url('/brush.svg')",
+    maskSize: "90%",
+    maskRepeat: "no-repeat",
+    maskPosition: "center",
+}
+
+const HEROES = {
+    desktop: { base: "/hero.webp", color: "/hero-color.webp", width: "w-[min(max(50vw,800px),92vw,105svh)]", aspect: "aspect-[1159/912]" },
+    mobile: { base: "/hero-mobile.webp", color: "/hero-mobile-color.webp", width: "w-[min(100%,1031px,80svh)]", aspect: "aspect-[1031/1024]" },
+}
+
+// resolves once the <img> is downloaded AND decoded (never rejects)
+const whenDrawable = (img) => (img?.decode ? img.decode().catch(() => {}) : Promise.resolve())
+
 export const Home = () => {
     const isDesktop = useIsDesktop()
+    const hero = HEROES[isDesktop ? "desktop" : "mobile"]
+    const siteReady = useSiteReady() // the first-load loader has fully gone
+    const baseRef = useRef(null)
+    const colorRef = useRef(null)
+    const [assetsReady, setAssetsReady] = useState(false)
+
+    // wait until both hero images and the brush mask can actually be drawn
+    useEffect(() => {
+        let cancelled = false
+        const ready = Promise.all([whenDrawable(baseRef.current), whenDrawable(colorRef.current), loadImage("/brush.svg", "high")])
+        const safety = new Promise((r) => setTimeout(r, 10000)) // never wait forever
+        Promise.race([ready, safety]).then(() => {
+            if (!cancelled) setAssetsReady(true)
+        })
+        return () => {
+            cancelled = true
+        }
+    }, [hero.color])
+
+    // everything starts together, in view, with the images ready
+    const go = siteReady && assetsReady
 
     return (
         <section className="relative h-svh overflow-hidden bg-white">
 
             <div className="absolute inset-0 pointer-events-none">
                 {/* only the hero for this screen size is mounted */}
-                {isDesktop ? (
                 <div className="flex h-full w-full justify-center items-center relative">
-                    {/* B&W Base */}
+                    {/* B&W base */}
                     <img
-                        src="/hero.webp"
+                        ref={baseRef}
+                        src={hero.base}
                         fetchPriority="high"
-                        decoding="async"
                         alt="Hero"
-                        className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
+                        className={`${hero.width} object-cover`}
                     />
 
-                    {/* Color Overlay with Paint Stroke Reveal */}
+                    {/* colour overlay, painted in with the brush stroke */}
                     <motion.div
                         className="absolute inset-0 flex justify-center items-center pointer-events-none"
-                        initial={{ clipPath: "inset(100% 100% 50% 100%)" }}
-                        animate={{ clipPath: "inset(0 0 0 0)" }}
+                        initial={HIDDEN_CLIP}
+                        animate={go ? SHOWN_CLIP : HIDDEN_CLIP}
                         transition={{
                             duration: 3,
                             ease: [0.22, 1, 0.36, 1],
                         }}
                     >
                         <img
-                            src="/hero-color.webp"
-                        fetchPriority="high"
-                        decoding="async"
+                            ref={colorRef}
+                            src={hero.color}
+                            fetchPriority="high"
                             alt="Hero Color"
-                            className="w-[min(max(50vw,800px),92vw,105svh)] object-cover"
-                            style={{
-                                WebkitMaskImage: "url('/brush.svg')",
-                                WebkitMaskSize: "90%",
-                                WebkitMaskRepeat: "no-repeat",
-                                WebkitMaskPosition: "center",
-                                maskImage: "url('/brush.svg')",
-                                maskSize: "90%",
-                                maskRepeat: "no-repeat",
-                                maskPosition: "center",
-                            }}
+                            className={`${hero.width} object-cover`}
+                            style={BRUSH_MASK}
                         />
                     </motion.div>
                 </div>
-                ) : (
-                <div className="flex h-full w-full items-center justify-center relative">
-                    {/* B&W Base */}
-                    <img
-                        src="/hero-mobile.webp"
-                        fetchPriority="high"
-                        decoding="async"
-                        alt="Hero"
-                        className="w-[min(100%,1031px,80svh)] object-cover"
-                    />
-
-                    {/* Color Overlay with Paint Stroke Reveal */}
-                    <motion.div
-                        className="absolute inset-0 flex justify-center items-center pointer-events-none"
-                        initial={{ clipPath: "inset(100% 100% 50% 100%)" }}
-                        animate={{ clipPath: "inset(0 0 0 0)" }}
-                        transition={{
-                            duration: 3,
-                            ease: [0.22, 1, 0.36, 1],
-                        }}
-                    >
-                        <img
-                            src="/hero-mobile-color.webp"
-                        fetchPriority="high"
-                        decoding="async"
-                            alt="Hero Color"
-                            className="w-[min(100%,1031px,80svh)] object-cover"
-                            style={{
-                                WebkitMaskImage: "url('/brush.svg')",
-                                WebkitMaskSize: "90%",
-                                WebkitMaskRepeat: "no-repeat",
-                                WebkitMaskPosition: "center",
-                                maskImage: "url('/brush.svg')",
-                                maskSize: "90%",
-                                maskRepeat: "no-repeat",
-                                maskPosition: "center",
-                            }}
-                        />
-                    </motion.div>
-                </div>
-                )}
             </div>
 
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none w-full">
@@ -128,7 +122,7 @@ export const Home = () => {
                     className="outline-text text-[60px] md:text-[120px] lg:text-[250px] font-black uppercase leading-none flex flex-wrap justify-start text-left"
                     variants={containerVariants}
                     initial="hidden"
-                    animate="visible"
+                    animate={go ? "visible" : "hidden"}
                 >
                     {text.split("").map((char, i) => (
                         char === " " ? (
@@ -146,18 +140,14 @@ export const Home = () => {
                 </motion.h1>
             </div>
 
-            {/* Clickable polaroid on the corkboard → About */}
-            <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
-                {isDesktop ? (
-                    <div className="relative w-[min(max(50vw,800px),92vw,105svh)] aspect-[1159/912]">
-                        <BoardTeaser variant="desktop" />
+            {/* clickable polaroid on the corkboard → About (its own timing starts when the intro does) */}
+            {go && (
+                <div className="absolute inset-0 flex justify-center items-center pointer-events-none">
+                    <div className={`relative ${hero.width} ${hero.aspect}`}>
+                        <BoardTeaser variant={isDesktop ? "desktop" : "mobile"} />
                     </div>
-                ) : (
-                    <div className="relative w-[min(100%,1031px,80svh)] aspect-[1031/1024]">
-                        <BoardTeaser variant="mobile" />
-                    </div>
-                )}
-            </div>
+                </div>
+            )}
 
         </section>
     )
