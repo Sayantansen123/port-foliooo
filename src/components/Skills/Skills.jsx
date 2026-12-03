@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FaPlay, FaRedo, FaLayerGroup } from "react-icons/fa";
+import { FaPlay, FaRedo, FaLayerGroup, FaHandPointer } from "react-icons/fa";
 import { SKILLS, GROUPS, FINAL, BASE_GROUPS, membersOf } from "./skillsData";
 
 const RED = "#e60000";
@@ -89,11 +89,95 @@ const sag = (a, b) => {
 };
 
 /* ------------------------------------------------------------------ */
+/*  Hint: a hand taps one skill, drags a thread to the next, taps it    */
+/* ------------------------------------------------------------------ */
+const HINT_FROM = NODES.html;
+const HINT_TO = NODES.css;
+const HINT_LOOP = 3.4; // seconds per demo
+const HINT_TIMES = [0, 0.12, 0.2, 0.28, 0.62, 0.7, 0.78, 0.92, 1]; // appear, tap, drag, tap, fade
+
+const ThreadHint = () => {
+    const fx = HINT_FROM.x * 100, fy = HINT_FROM.y * 100;
+    const tx = HINT_TO.x * 100, ty = HINT_TO.y * 100;
+    const loop = { duration: HINT_LOOP, times: HINT_TIMES, repeat: Infinity, ease: "easeInOut", delay: 1.2 };
+
+    return (
+        <motion.div
+            className="absolute inset-0 z-[12] pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.25 } }}
+            aria-hidden="true"
+        >
+            {/* the thread being pulled from HTML to CSS */}
+            <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <motion.line
+                    x1={fx}
+                    y1={fy}
+                    x2={tx}
+                    y2={ty}
+                    stroke={RED}
+                    strokeWidth="2.5"
+                    strokeDasharray="6 6"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{
+                        pathLength: [0, 0, 0, 0, 1, 1, 1, 1, 0],
+                        opacity: [0, 0, 0, 1, 1, 1, 1, 0, 0],
+                    }}
+                    transition={loop}
+                />
+            </svg>
+
+            {/* tap ripples on each skill */}
+            {[
+                { x: fx, y: fy, times: [0, 0.12, 0.2, 0.3, 1], at: [0, 0, 1, 0, 0] },
+                { x: tx, y: ty, times: [0, 0.62, 0.7, 0.8, 1], at: [0, 0, 1, 0, 0] },
+            ].map((r, i) => (
+                <motion.span
+                    key={i}
+                    className="absolute w-16 h-16 md:w-20 md:h-20 -ml-8 -mt-8 md:-ml-10 md:-mt-10 rounded-full border-[3px]"
+                    style={{ left: `${r.x}%`, top: `${r.y}%`, borderColor: RED }}
+                    initial={{ scale: 0.4, opacity: 0 }}
+                    animate={{ scale: [0.4, 0.4, 0.9, 1.3, 1.3], opacity: r.at }}
+                    transition={{ ...loop, times: r.times }}
+                />
+            ))}
+
+            {/* the hand (fingertip sits on the skill) */}
+            <motion.div
+                className="absolute"
+                initial={{ left: `${fx}%`, top: `${fy}%`, opacity: 0 }}
+                animate={{
+                    left: [`${fx}%`, `${fx}%`, `${fx}%`, `${fx}%`, `${tx}%`, `${tx}%`, `${tx}%`, `${tx}%`, `${fx}%`],
+                    top: [`${fy}%`, `${fy}%`, `${fy}%`, `${fy}%`, `${ty}%`, `${ty}%`, `${ty}%`, `${ty}%`, `${fy}%`],
+                    opacity: [0, 1, 1, 1, 1, 1, 1, 0, 0],
+                }}
+                transition={loop}
+            >
+                <motion.span
+                    className="block -ml-[9px] mt-1"
+                    animate={{ scale: [1.15, 1, 0.82, 1, 1, 0.82, 1, 1, 1.15] }}
+                    transition={loop}
+                >
+                    <FaHandPointer className="w-7 h-7 md:w-9 md:h-9 text-[#29274D] drop-shadow-[0_3px_4px_rgba(0,0,0,0.3)]" style={{ stroke: "#fff", strokeWidth: 18 }} />
+                </motion.span>
+                <span className="absolute -left-6 top-11 md:left-10 md:top-8 whitespace-nowrap font-finger text-[11px] md:text-sm bg-white text-black/80 px-2.5 py-1 rounded-full shadow-md">
+                    tap skills that belong together
+                </span>
+            </motion.div>
+        </motion.div>
+    );
+};
+
+/* ------------------------------------------------------------------ */
 export const Skills = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const [state, dispatch] = useReducer(reducer, initialState);
     const [autoplay, setAutoplay] = useState(false);
+    const [touched, setTouched] = useState(false); // has the visitor tapped a skill yet?
     const [flood, setFlood] = useState(null); // { x, y } where the red paint starts
 
     const boardRef = useRef(null);
@@ -210,6 +294,7 @@ export const Skills = () => {
 
     const runAutoplay = () => {
         reset();
+        setTouched(true);
         setAutoplay(true);
         const at = (ms, fn) => autoTimers.current.push(setTimeout(fn, ms));
         let t = 700;
@@ -230,6 +315,7 @@ export const Skills = () => {
 
     const handleClick = (id) => {
         if (autoplay) return;
+        setTouched(true); // the hand hint goes away for good
         dispatch({ type: "CLICK", id });
     };
 
@@ -380,6 +466,9 @@ export const Skills = () => {
                         </div>
                     );
                 })}
+
+                {/* first-visit hint: a hand ties HTML to CSS until the visitor taps a skill */}
+                <AnimatePresence>{!touched && !autoplay && <ThreadHint />}</AnimatePresence>
 
                 {/* stack nodes (Frontend, Backend, DevOps, then Security) */}
                 {GROUPS.map((g) => {
